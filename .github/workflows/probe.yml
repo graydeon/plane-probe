@@ -1,0 +1,15 @@
+name: probe
+on: [push, workflow_dispatch]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      B: https://github.com/adsblol/globe_history_2026/releases/download
+      T: v2026.12.21-planes-readsb
+    steps:
+      - uses: actions/checkout@v4
+      - run: nproc; free -g; df -h /
+      - name: download only (mlat day)
+        run: curl -sSfL "$B/$T-mlatonly-0/$T-mlatonly-0.tar" -o /dev/null -w 'bytes %{size_download} seconds %{time_total} bytes/s %{speed_download}\n'
+      - name: stream and parse (prod day)
+        run: time (curl -sSfL "$B/$T-prod-0/$T-prod-0.tar.aa" "$B/$T-prod-0/$T-prod-0.tar.ab" | python3 probe.py)
